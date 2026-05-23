@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block titulo %}Productos{% endblock %}
+
+{% block contenido %}
+<div class="page-title">Productos</div>
+
+<!-- Formulario agregar -->
+<div class="card mb-4 p-4">
+    <h6 class="mb-3" style="color:#4e6278;">Nuevo producto</h6>
+    <form action="{{ url_for('agregar_producto') }}" method="POST">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <input type="text" name="nombre" class="form-control" placeholder="Nombre del producto" required>
+            </div>
+            <div class="col-md-4">
+                <input type="number" name="precio" class="form-control" placeholder="Precio" step="0.01" min="0" required>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-lg"></i> Agregar
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Tabla -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nombre</th>
+                    <th>Precio</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in productos %}
+                <tr>
+                    <td class="text-muted">{{ p[0] }}</td>
+                    <td><strong>{{ p[1] }}</strong></td>
+                    <td>${{ '{:,.0f}'.format(p[2]) }}</td>
+                    <td>
+                        <a href="{{ url_for('eliminar_producto', id=p[0]) }}"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('¿Eliminar producto {{ p[1] }}?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">No hay productos registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

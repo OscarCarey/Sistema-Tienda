@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block titulo %}Clientes{% endblock %}
+
+{% block contenido %}
+<div class="page-title">Clientes</div>
+
+<!-- Formulario agregar -->
+<div class="card mb-4 p-4">
+    <h6 class="mb-3" style="color:#4e6278;">Nuevo cliente</h6>
+    <form action="{{ url_for('agregar_cliente') }}" method="POST">
+        <div class="row g-3">
+            <div class="col-md-2">
+                <input type="text" name="cedula" class="form-control" placeholder="Cédula" required>
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="nombre" class="form-control" placeholder="Nombre" required>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="telefono" class="form-control" placeholder="Teléfono">
+            </div>
+            <div class="col-md-2">
+                <input type="email" name="correo" class="form-control" placeholder="Correo">
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="direccion" class="form-control" placeholder="Dirección">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Buscador -->
+<form action="{{ url_for('buscar_cliente') }}" method="GET" class="d-flex gap-2 mb-3">
+    <input type="text" name="cedula" class="form-control"
+           placeholder="Buscar por cédula..." style="max-width:360px;">
+    <button type="submit" class="btn btn-primary">
+        <i class="bi bi-search"></i>
+    </button>
+    <a href="{{ url_for('clientes') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-x-lg"></i>
+    </a>
+</form>
+
+<!-- Tabla -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Cédula</th>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Dirección</th>
+                    <th>Facturas</th>
+                    <th>Gasto total</th>
+                    <th>Categoría</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in clientes %}
+                <tr>
+                    <td><code>{{ c[1] }}</code></td>
+                    <td><strong>{{ c[2] }}</strong></td>
+                    <td>{{ c[3] or '—' }}</td>
+                    <td>{{ c[4] or '—' }}</td>
+                    <td>{{ c[5] or '—' }}</td>
+                    <td>{{ c[7] }}</td>
+                    <td>${{ '{:,.0f}'.format(c[8]) }}</td>
+                    <td>
+                        {% set cat = c[6] | lower %}
+                        <span class="badge badge-{{ cat }} px-2 py-1 rounded-pill">{{ c[6] }}</span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('eliminar_cliente', id=c[0]) }}"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('¿Eliminar cliente {{ c[2] }}?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-4">No hay clientes registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block titulo %}Categorías{% endblock %}
+
+{% block contenido %}
+<div class="page-title">Categorías de cliente</div>
+
+<div class="mb-3 d-flex align-items-center gap-2" style="font-size:.85rem; color:#9baab8;">
+    <i class="bi bi-info-circle"></i>
+    Estas categorías son políticas de la tienda. Se asignan automáticamente según el comportamiento de compra.
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Categoría</th>
+                    <th>Descripción</th>
+                    <th>Mín. facturas</th>
+                    <th>Mín. gasto</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in categorias %}
+                <tr>
+                    <td class="text-muted">{{ cat[0] }}</td>
+                    <td>
+                        {% set nombre = cat[1] | lower %}
+                        <span class="badge badge-{{ nombre }} px-2 py-1 rounded-pill">
+                            {{ cat[1] }}
+                        </span>
+                    </td>
+                    <td>{{ cat[2] }}</td>
+                    <td>{{ cat[3] }}</td>
+                    <td>${{ '{:,.0f}'.format(cat[4]) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

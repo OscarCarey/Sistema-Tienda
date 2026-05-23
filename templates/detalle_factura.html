@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block titulo %}Detalle Factura #{{ id_factura }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('facturas') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div class="page-title mb-0">
+        Factura #{{ id_factura }}
+        {% if factura %}
+            <span class="text-muted fs-6 fw-normal ms-2">— {{ factura[1] }}</span>
+        {% endif %}
+    </div>
+</div>
+
+{% if factura %}
+<div class="mb-4 d-flex gap-4" style="font-size:.9rem; color:#6c7a8a;">
+    <span><i class="bi bi-calendar3 me-1"></i>
+        {{ factura[2].strftime('%d/%m/%Y %H:%M') if factura[2] else '—' }}
+    </span>
+    <span><i class="bi bi-cash me-1"></i>
+        Total: <strong style="color:#1e2a38;">${{ '{:,.0f}'.format(factura[3]) }}</strong>
+    </span>
+    <span><i class="bi bi-award me-1"></i>
+        {% set cat = factura[4] | lower %}
+        <span class="badge badge-{{ cat }} px-2 py-1 rounded-pill">{{ factura[4] }}</span>
+    </span>
+</div>
+{% endif %}
+
+<!-- Formulario agregar producto -->
+<div class="card mb-4 p-4">
+    <h6 class="mb-3" style="color:#4e6278;">Agregar producto</h6>
+    <form action="{{ url_for('agregar_detalle', id=id_factura) }}" method="POST">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <select name="id_producto" class="form-select" required>
+                    <option value="" disabled selected>Seleccionar producto...</option>
+                    {% for p in productos %}
+                    <option value="{{ p[0] }}">{{ p[1] }} — ${{ '{:,.0f}'.format(p[2]) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="number" name="cantidad" class="form-control" placeholder="Cantidad" min="1" required>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-lg"></i> Agregar
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Tabla detalle -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio unitario</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in detalle %}
+                <tr>
+                    <td class="text-muted">{{ d[0] }}</td>
+                    <td><strong>{{ d[1] }}</strong></td>
+                    <td>{{ d[2] }}</td>
+                    <td>${{ '{:,.0f}'.format(d[3]) }}</td>
+                    <td>${{ '{:,.0f}'.format(d[4]) }}</td>
+                    <td>
+                        <a href="{{ url_for('eliminar_detalle', id_factura=id_factura, id_detalle=d[0]) }}"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('¿Eliminar este producto de la factura?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        No hay productos en esta factura.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            {% if detalle %}
+            <tfoot>
+                <tr style="background:#f0f3f7;">
+                    <td colspan="4" class="text-end fw-semibold" style="color:#4e6278;">Total</td>
+                    <td colspan="2" class="fw-bold" style="color:#1e2a38;">
+                        ${{ '{:,.0f}'.format(factura[3]) if factura else '0' }}
+                    </td>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+    </div>
+</div>
+{% endblock %}
